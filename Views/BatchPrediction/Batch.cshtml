@@ -1,0 +1,53 @@
+﻿@model Neghina_Constantin_Lab4.Models.BatchPredictionViewModel
+
+@{
+    ViewData["Title"] = "Batch Prediction (CSV)";
+}
+
+<h2>Batch prediction (CSV)</h2>
+
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert alert-danger">@Model.ErrorMessage</div>
+}
+
+<form asp-action="Batch" method="post" enctype="multipart/form-data" class="mb-4">
+    <div class="mb-3">
+        <label class="form-label">Fișier CSV cu curse taxi</label>
+        <input type="file" name="File" class="form-control" accept=".csv" />
+        <small class="form-text text-muted">
+            Fișier CSV care respectă structura ModelInput (header inclus).
+        </small>
+    </div>
+    <button type="submit" class="btn btn-primary">Upload & Predict</button>
+</form>
+
+@if (Model.Predictions != null && Model.Predictions.Any())
+{
+    <h3>Rezultatele predicțiilor</h3>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Pasageri</th>
+                <th>Distanță</th>
+                <th>Timp (Minute)</th>
+                <th>Preț Preziz ($)</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in Model.Predictions)
+            {
+                <tr>
+                    <td>@p.Passenger_count</td>
+                    <td>@p.Trip_distance</td>
+                    <td>@((p.Trip_time_in_secs / 60.0).ToString("0.00")) min</td>
+                    <td class="fw-bold">@p.Score.ToString("0.00")</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+else if (Model.Predictions != null)
+{
+    <p class="text-muted">Nu au fost găsite date valide în fișier.</p>
+}
